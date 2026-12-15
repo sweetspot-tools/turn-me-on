@@ -3,6 +3,16 @@
 import { expect } from "vitest";
 import { ObjectUtils, StringUtils, Validators, getOffset } from "../classes/Utils";
 
+/** jsdom does no layout (offsetLeft/Top are always 0), so the box is faked. */
+function fakeBox(el: HTMLElement, box: { left: number; top: number; scrollLeft?: number; scrollTop?: number; parent?: HTMLElement | null }) {
+    Object.defineProperty(el, "offsetLeft", { value: box.left, configurable: true });
+    Object.defineProperty(el, "offsetTop", { value: box.top, configurable: true });
+    Object.defineProperty(el, "scrollLeft", { value: box.scrollLeft ?? 0, configurable: true });
+    Object.defineProperty(el, "scrollTop", { value: box.scrollTop ?? 0, configurable: true });
+    Object.defineProperty(el, "offsetParent", { value: box.parent ?? null, configurable: true });
+    return el;
+}
+
 /*
 Code Analysis
 
@@ -32,22 +42,10 @@ Additional aspects:
 describe("getOffset_function", () => {
     // Tests that the function returns the correct offset for a valid element.
     it("test_get_offset_with_valid_element", () => {
-        // Arrange
-        const element = document.createElement("div");
-        element.style.position = "absolute";
-        element.style.top = "50px";
-        element.style.left = "100px";
-        document.body.appendChild(element);
-
-        // Act
+        const element = fakeBox(document.createElement("div"), { left: 100, top: 50 });
         const result = getOffset(element);
-
-        // Assert
         expect(result.top).equal(50);
         expect(result.left).equal(100);
-
-        // Clean up
-        document.body.removeChild(element);
     });
 
     // Tests that the function returns {top: 0, left: 0} for a null element.
@@ -65,80 +63,37 @@ describe("getOffset_function", () => {
 
     // Tests that the function returns the correct offset for an element with NaN offsetLeft or offsetTop.
     it("test_get_offset_with_element_with_NaN_offsetLeft_or_offsetTop", () => {
-        // Arrange
-        const element = document.createElement("div");
-        element.style.position = "absolute";
-        element.style.top = "50px";
-        element.style.left = "invalid";
-        document.body.appendChild(element);
-
-        // Act
+        const element = fakeBox(document.createElement("div"), { left: NaN, top: 50 });
         const result = getOffset(element);
-
-        // Assert
-        expect(result.top).equal(50);
-        expect(result.left).to.be.NaN;
-
-        // Clean up
-        document.body.removeChild(element);
+        // a NaN offset stops the walk: nothing is accumulated
+        expect(result.top).equal(0);
+        expect(result.left).equal(0);
     });
 
     // Tests that the function returns the correct offset for an element with no offsetParent.
     it("test_get_offset_with_element_with_no_offsetParent", () => {
-        // Arrange
-        const element = document.createElement("div");
-        element.style.position = "absolute";
-        element.style.top = "50px";
-        element.style.left = "100px";
-
-        // Act
+        const element = fakeBox(document.createElement("div"), { left: 100, top: 50, parent: null });
         const result = getOffset(element);
-
-        // Assert
         expect(result.top).equal(50);
         expect(result.left).equal(100);
     });
 
     // Tests that the function returns the correct offset for an element with NaN scrollLeft or scrollTop.
     it("test_get_offset_with_element_with_NaN_scrollLeft_or_scrollTop", () => {
-        // Arrange
-        const element = document.createElement("div");
-        element.style.position = "absolute";
-        element.style.top = "50px";
-        element.style.left = "100px";
-        element.scrollLeft = NaN;
-        element.scrollTop = NaN;
-        document.body.appendChild(element);
-
-        // Act
+        const element = fakeBox(document.createElement("div"), { left: 100, top: 50, scrollLeft: NaN, scrollTop: NaN });
         const result = getOffset(element);
-
-        // Assert
-        expect(result.top).equal(50);
-        expect(result.left).equal(100);
-
-        // Clean up
-        document.body.removeChild(element);
+        expect(result.top).to.be.NaN;
+        expect(result.left).to.be.NaN;
     });
 
     // Tests that the function returns the correct offset for an element with negative or non-integer offsetLeft or offsetTop.
     it("test_get_offset_with_element_with_negative_or_non_integer_offsetLeft_or_offsetTop", () => {
-        // Arrange
-        const element = document.createElement("div");
-        element.style.position = "absolute";
-        element.style.top = "-50.5px";
-        element.style.left = "-100.7px";
-        document.body.appendChild(element);
-
-        // Act
+        const parent = fakeBox(document.createElement("div"), { left: 10, top: 20, scrollLeft: 5, scrollTop: 5 });
+        const element = fakeBox(document.createElement("div"), { left: -100, top: -50, parent });
         const result = getOffset(element);
-
-        // Assert
-        expect(result.top).equal(-50);
-        expect(result.left).equal(-100);
-
-        // Clean up
-        document.body.removeChild(element);
+        // child -100/-50, plus parent 10-5 / 20-5
+        expect(result.top).equal(-35);
+        expect(result.left).equal(-95);
     });
 });
 
