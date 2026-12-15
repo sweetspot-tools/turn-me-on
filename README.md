@@ -1,5 +1,18 @@
 # Turn Me On
 
+## Desktop app
+
+The desktop app is a [Tauri](https://tauri.app) shell (`src-tauri/`) around the same web app. MIDI goes through the native side, because the system webview has no WebMIDI on Linux and macOS.
+
+```sh
+npx tauri dev
+npx tauri build --no-bundle
+```
+
+It needs Rust and, on Linux, `webkit2gtk-4.1` and ALSA. The native MIDI test needs the ALSA sequencer: `cd src-tauri && cargo test -- --include-ignored`.
+
+A tag `vX.Y.Z` builds and publishes the standalone zips (`.github/workflows/release.yml`).
+
 ## SetUp
 
 ```sh

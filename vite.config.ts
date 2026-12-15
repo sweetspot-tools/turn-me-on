@@ -17,6 +17,8 @@ export default defineConfig({
         },
     },
     base: "/",
+    // fixed port: the desktop shell (src-tauri/tauri.conf.json) loads it in dev
+    server: { port: 1421, strictPort: true },
     build: {
         rollupOptions: {
             output: {

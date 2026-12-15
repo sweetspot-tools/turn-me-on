@@ -1,8 +1,10 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { Enumerations, WebMidi } from "webmidi";
 import type { ChannelRange, IDeviceConfig, IOutputPort, MessageType } from "@/services/types/devices";
 import { MessageTypeEnum } from "@/services/types/enums";
 import AbstractComunicator from "@/services/classes/AbstractComunicator";
 import { sealed } from "@/services/decorators";
+import { listTauriOutputs } from "@/services/classes/TauriOutput";
 
 const consoleColor = ["%cMidi", "color: #c1656e"];
 const timeout = 4000;
@@ -11,6 +13,10 @@ const timeout = 4000;
 export default class Midi extends AbstractComunicator {
     public static async init(disabled?: string[]): Promise<Midi | undefined> {
         try {
+            if (isTauri()) {
+                return new Midi(await listTauriOutputs(), disabled ?? []);
+            }
+
             console.info(...consoleColor, "Attempting to enable WebMidi...");
 
             if (!navigator.requestMIDIAccess) {
@@ -70,7 +76,7 @@ export default class Midi extends AbstractComunicator {
     }
 
     public isSysexEnabled(): boolean {
-        return WebMidi.interface.sysexEnabled;
+        return isTauri() || WebMidi.interface.sysexEnabled;
     }
 
     private sendControlChange(output: IOutputPort, channel: ChannelRange, note: number, velocity: number, selectedOutboard: IDeviceConfig) {

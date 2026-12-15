@@ -1,0 +1,78 @@
+name: release
+# Tag vMAJOR.MINOR.PATCH (`npm run release`): builds the desktop app on Linux, Windows and macOS and publishes
+# turn-me-on-<version>-<platform>-standalone.zip, the names the Sweetspot Center expects.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag matches the version in package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, platform: linux, python: python3, bundle: --no-bundle, artefact: turn-me-on }
+          - { os: windows-2022, platform: windows, python: python, bundle: --no-bundle, artefact: turn-me-on.exe }
+          - { os: macos-latest, platform: macos, python: python3, bundle: --bundles app, artefact: "bundle/macos/Turn Me On.app" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev
+      - run: npm ci
+      - run: npx tauri build ${{ matrix.bundle }}
+      - name: Pack
+        shell: bash
+        run: |
+          mkdir -p release
+          ${{ matrix.python }} tools/pack_zip.py \
+            "release/turn-me-on-${GITHUB_REF_NAME#v}-${{ matrix.platform }}-standalone.zip" \
+            "src-tauri/target/release/${{ matrix.artefact }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.platform }}
+          path: release/*.zip
+  collect:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: release/*.zip
+  publish:
+    needs: collect
+    permissions:
+      contents: write
+    uses: sweetspot-tools/sweetspot-center/.github/workflows/release.yml@master
+    with:
+      tag: ${{ github.ref_name }}
+      artifact-name: release-files
+    secrets:
+      CENTER_DISPATCH_TOKEN: ${{ secrets.CENTER_DISPATCH_TOKEN }}

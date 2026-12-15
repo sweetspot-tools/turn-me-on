@@ -1,0 +1,23 @@
+{
+  "id": "turn-me-on",
+  "name": "Turn Me On",
+  "description": "MIDI controller rack for outboard gear: knobs, switches and program changes from the desktop",
+  "image": "https://raw.githubusercontent.com/sweetspot-tools/turn-me-on/main/docs/screenshot.png",
+  "assets": [
+    {
+      "platform": "linux",
+      "format": "standalone",
+      "pattern": "turn-me-on-*-linux-standalone.zip"
+    },
+    {
+      "platform": "windows",
+      "format": "standalone",
+      "pattern": "turn-me-on-*-windows-standalone.zip"
+    },
+    {
+      "platform": "macos",
+      "format": "standalone",
+      "pattern": "turn-me-on-*-macos-standalone.zip"
+    }
+  ]
+}

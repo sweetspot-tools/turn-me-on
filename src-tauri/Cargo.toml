@@ -1,0 +1,24 @@
+[package]
+name = "turn-me-on"
+version = "0.0.3"
+description = "MIDI controller rack for outboard gear"
+authors = ["sweetspot-tools"]
+edition = "2024"
+
+[lib]
+name = "turn_me_on_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+midir = "0.11.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+panic = "abort"
+strip = true
