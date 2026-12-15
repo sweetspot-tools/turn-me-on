@@ -132,3 +132,10 @@ npm run lint
 -   [Pinia](https://pinia.vuejs.org/introduction.html) - Library di gestione degli stati
 -   [Tailwindcss](https://tailwindcss.com/docs/installation) - CSS Framework
 -   [StackOverflow](https://stackoverflow.com/) - La Bibbia
+
+---
+
+## Third-party assets
+
+- Display fonts: [DSEG](https://github.com/keshikan/DSEG) by keshikan, SIL Open Font License 1.1 (`src/assets/fonts/DSEG-LICENSE.txt`).
+- Icons: [Font Awesome Free](https://fontawesome.com/license/free), CC BY 4.0.

@@ -84,9 +84,9 @@ onMounted(() => {
             <div class="console-display border-3d table" ef="consoleDisplay">
                 <code class="table-row relative overflow-hidden" v-for="log in logs" :key="log.id">
                     <div
-                        class="absolute font-digital select-none cursor-default pointer-events-none text-off/40 text-nowrap w-full opacity-30"
+                        class="absolute font-digital-text select-none cursor-default pointer-events-none text-off/40 text-nowrap w-full opacity-30"
                     >
-                        {{ "8".repeat(charPerLine) }}
+                        {{ "~".repeat(charPerLine) }}
                     </div>
                     <div>
                         <div class="table-cell" v-html="log.timestamp.toLocaleTimeString() + ' &nbsp;'"></div>
@@ -116,7 +116,7 @@ onMounted(() => {
             @apply text-white bg-black p-1 grow shrink overflow-y-scroll border-2 ml-3;
 
             code {
-                @apply opacity-80 hover:opacity-100 transition-opacity block font-digital;
+                @apply opacity-80 hover:opacity-100 transition-opacity block font-digital-text;
 
                 line-height: 1rem;
             }

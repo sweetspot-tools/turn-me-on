@@ -11,7 +11,8 @@ module.exports = {
                 error: "#eb3941",
             },
             fontFamily: {
-                digital: "Digital-7",
+                digital: "DSEG7",
+                "digital-text": "DSEG14",
             },
             spacing: {
                 42: "10.5rem",
