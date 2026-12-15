@@ -106,7 +106,20 @@ fn send(
     sent
 }
 
+/// WebKitGTK stutters on Wayland with fractional scaling, so the app goes through
+/// XWayland when there is one. Setting GDK_BACKEND overrides the choice.
+#[cfg(any(target_os = "linux", test))]
+fn prefers_xwayland(env: impl Fn(&str) -> Option<String>) -> bool {
+    env("GDK_BACKEND").is_none() && env("WAYLAND_DISPLAY").is_some() && env("DISPLAY").is_some()
+}
+
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    if prefers_xwayland(|name| std::env::var(name).ok()) {
+        // SAFETY: first thing in main, before GTK or any thread
+        unsafe { std::env::set_var("GDK_BACKEND", "x11") };
+    }
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
@@ -154,6 +167,17 @@ mod tests {
             stable_names(names.map(String::from).to_vec()),
             ["Synth MIDI 1", "Synth MIDI 1 (2)", "IAC Bus 1"]
         );
+    }
+
+    #[test]
+    fn xwayland_only_on_wayland_with_an_x_server_and_no_explicit_choice() {
+        let with = |names: &'static [&str]| {
+            prefers_xwayland(move |n| names.contains(&n).then(|| "1".to_owned()))
+        };
+        assert!(with(&["WAYLAND_DISPLAY", "DISPLAY"]));
+        assert!(!with(&["WAYLAND_DISPLAY"]));
+        assert!(!with(&["DISPLAY"]));
+        assert!(!with(&["WAYLAND_DISPLAY", "DISPLAY", "GDK_BACKEND"]));
     }
 
     #[test]
