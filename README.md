@@ -137,5 +137,5 @@ npm run lint
 
 ## Third-party assets
 
-- Display fonts: [DSEG](https://github.com/keshikan/DSEG) by keshikan, SIL Open Font License 1.1 (`src/assets/fonts/DSEG-LICENSE.txt`).
+- Display fonts: [DSEG](https://github.com/keshikan/DSEG) by keshikan, refitted and renamed "Turn LCD", SIL Open Font License 1.1 (`src/assets/fonts/DSEG-LICENSE.txt`).
 - Icons: [Font Awesome Free](https://fontawesome.com/license/free), CC BY 4.0.

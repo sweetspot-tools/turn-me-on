@@ -1,14 +1,12 @@
-/* DSEG by keshikan, SIL Open Font License 1.1 (../assets/fonts/DSEG-LICENSE.txt).
-   size-adjust keeps three digits inside the narrow displays. */
+/* DSEG by keshikan (SIL Open Font License 1.1, ../assets/fonts/DSEG-LICENSE.txt),
+   refitted to the metrics the displays are drawn on and renamed, as the licence asks. */
 @font-face {
-    font-family: "DSEG7";
-    src: url("../assets/fonts/DSEG7Classic-Regular.woff2") format("woff2");
-    size-adjust: 72%;
+    font-family: "Turn LCD 7";
+    src: url("../assets/fonts/lcd7.woff") format("woff");
 }
 
 /* fourteen segments, for text */
 @font-face {
-    font-family: "DSEG14";
-    src: url("../assets/fonts/DSEG14Classic-Regular.woff2") format("woff2");
-    size-adjust: 62%;
+    font-family: "Turn LCD 14";
+    src: url("../assets/fonts/lcd14.woff") format("woff");
 }
