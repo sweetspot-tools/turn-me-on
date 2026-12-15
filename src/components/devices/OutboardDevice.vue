@@ -33,10 +33,10 @@ const outPanel = useColors(currentDevice.backgroundColor);
 const overPanel = useColors(!currentDevice.panelColor.isTransparent() ? currentDevice.panelColor : currentDevice.backgroundColor);
 const lightStatus = ref<LedStatus>("off");
 const midiChannels = Array.from(Array(16).keys(), (n) => n + 1);
-/** Output chosen for this device, falling back to the first active one. */
+/** Output chosen for this device; the first active one until a choice is made. A missing choice stays missing. */
 const selectedOutput = computed<IOutputPort | undefined>(() => {
     const active = props.midi?.activeOutputs ?? [];
-    return active.find((o) => o.id === currentDevice.outputInterface?.id) ?? active[0];
+    return currentDevice.outputId ? active.find((o) => o.id === currentDevice.outputId) : active[0];
 });
 const patchSelector = ref<ILcdControllerConfigs | undefined>(currentDevice.controllers.lcds.find((lcd) => lcd.message === "programchange"));
 
@@ -48,7 +48,7 @@ let displayTimeout: NodeJS.Timeout | null = null;
 const blinkDuration = 300;
 
 function changeInteface(id: string) {
-    currentDevice.outputInterface = props.midi?.activeOutputs.find((o) => o.id === id);
+    currentDevice.outputId = id;
 }
 
 function changeChannel(channel: string) {

@@ -47,8 +47,8 @@ export enum ToggleStatusEnum {
 }
 
 /** Type aliases derived from enums (single source of truth). */
-export type MessageType = MessageTypeEnum[keyof typeof MessageTypeEnum];
-export type ControllerType = ControllerTypeEnum[keyof typeof ControllerTypeEnum];
-export type RotaryStyle = RotaryStyleEnum[keyof typeof RotaryStyleEnum];
-export type LogType = LogTypeEnum[keyof typeof LogTypeEnum];
-export type ToggleStatus = ToggleStatusEnum[keyof typeof ToggleStatusEnum];
+export type MessageType = `${MessageTypeEnum}`;
+export type ControllerType = `${ControllerTypeEnum}`;
+export type RotaryStyle = `${RotaryStyleEnum}`;
+export type LogType = `${LogTypeEnum}`;
+export type ToggleStatus = `${ToggleStatusEnum}`;

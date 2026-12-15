@@ -13,6 +13,9 @@ const showResetConfirm = ref(false);
 const fileInput = ref<HTMLInputElement>();
 const fileError = ref("");
 
+// a device plugged in since the start shows up when the settings are opened
+rackStore.refreshOutputs();
+
 async function handleExport() {
     fileError.value = "";
     try {
@@ -76,7 +79,10 @@ function onResetConfirmNo() {
     <div>
         <div class="flex flex-col md:flex-row gap-4">
             <div v-if="rackStore.midi" class="text-white flex-1">
-                <div class="text-white/20 border-b border-white/5 mb-2">Audio Interfaces</div>
+                <div class="flex justify-between text-white/20 border-b border-white/5 mb-2">
+                    <span>Audio Interfaces</span>
+                    <button type="button" class="text-white/60 hover:text-white" @click="rackStore.refreshOutputs()">Refresh</button>
+                </div>
                 <div
                     v-for="output in rackStore.midi.outputs"
                     :key="output.id"

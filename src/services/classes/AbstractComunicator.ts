@@ -19,6 +19,11 @@ export default abstract class AbstractComunicator implements IComunicator {
         this._inputs = inputs;
     }
 
+    /** ids switched off by the user */
+    get disabled(): string[] {
+        return [...this._disabled];
+    }
+
     get inputs(): Input[] {
         return this._inputs;
     }

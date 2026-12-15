@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use midir::{MidiOutput, MidiOutputConnection};
+use midir::{MidiOutput, MidiOutputConnection, MidiOutputPort};
 
 const CLIENT: &str = "Turn Me On";
 
@@ -18,18 +18,57 @@ struct Port {
     name: String,
 }
 
-#[tauri::command]
-fn midi_outputs() -> Result<Vec<Port>, String> {
-    let midi = MidiOutput::new(CLIENT).map_err(|e| e.to_string())?;
-    midi.ports()
-        .iter()
-        .map(|port| {
-            Ok(Port {
-                id: port.id(),
-                name: midi.port_name(port).map_err(|e| e.to_string())?,
-            })
+/// ALSA appends "client:port" numbers, which change from boot to boot: they are
+/// dropped so a saved choice still finds its port. Equal names are numbered.
+fn stable_names(names: Vec<String>) -> Vec<String> {
+    let mut seen: HashMap<String, usize> = HashMap::new();
+    names
+        .into_iter()
+        .map(|name| {
+            let base = match name.rsplit_once(' ') {
+                Some((base, numbers))
+                    if numbers.split_once(':').is_some_and(|(c, p)| {
+                        c.parse::<u32>().is_ok() && p.parse::<u32>().is_ok()
+                    }) =>
+                {
+                    base.to_owned()
+                }
+                _ => name,
+            };
+            let times = seen.entry(base.clone()).or_insert(0);
+            *times += 1;
+            if *times == 1 {
+                base
+            } else {
+                format!("{base} ({times})")
+            }
         })
         .collect()
+}
+
+/// The ports present now, each with its stable name.
+fn ports(midi: &MidiOutput) -> Result<Vec<(String, MidiOutputPort)>, String> {
+    let ports = midi.ports();
+    let names = ports
+        .iter()
+        .map(|port| midi.port_name(port).map_err(|e| e.to_string()))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(stable_names(names).into_iter().zip(ports).collect())
+}
+
+fn list_ports() -> Result<Vec<Port>, String> {
+    let midi = MidiOutput::new(CLIENT).map_err(|e| e.to_string())?;
+    Ok(ports(&midi)?
+        .into_iter()
+        .map(|(name, _)| Port { id: name.clone(), name })
+        .collect())
+}
+
+#[tauri::command]
+fn midi_outputs(connections: tauri::State<Connections>) -> Result<Vec<Port>, String> {
+    // a replugged device needs a new connection
+    connections.0.lock().map_err(|e| e.to_string())?.clear();
+    list_ports()
 }
 
 #[tauri::command]
@@ -49,8 +88,9 @@ fn send(
 ) -> Result<(), String> {
     if !open.contains_key(id) {
         let midi = MidiOutput::new(CLIENT).map_err(|e| e.to_string())?;
-        let port = midi
-            .find_port_by_id(id)
+        let (_, port) = ports(&midi)?
+            .into_iter()
+            .find(|(name, _)| name == id)
             .ok_or_else(|| format!("MIDI port {id} is not available"))?;
         let connection = midi.connect(&port, CLIENT).map_err(|e| e.to_string())?;
         open.insert(id.to_owned(), connection);
@@ -96,7 +136,7 @@ mod tests {
                 (),
             )
             .unwrap();
-        let port = midi_outputs()
+        let port = list_ports()
             .unwrap()
             .into_iter()
             .find(|p| p.name.contains("tmo-test-in"))
@@ -105,6 +145,15 @@ mod tests {
         send(&mut HashMap::new(), &port.id, &[0xb2, 7, 100]).unwrap();
 
         assert_eq!(rx.recv_timeout(Duration::from_secs(2)).unwrap(), [0xb2, 7, 100]);
+    }
+
+    #[test]
+    fn port_names_survive_renumbering_and_stay_unique() {
+        let names = ["Synth MIDI 1 24:0", "Synth MIDI 1 28:0", "IAC Bus 1"];
+        assert_eq!(
+            stable_names(names.map(String::from).to_vec()),
+            ["Synth MIDI 1", "Synth MIDI 1 (2)", "IAC Bus 1"]
+        );
     }
 
     #[test]

@@ -38,6 +38,9 @@ export interface IDeviceConfig {
     category?: string;
     controllers: IDeviceControllers;
     logo?: string;
+    /** user choices, not part of a factory device */
+    channel?: ChannelRange;
+    outputId?: string;
 }
 
 export interface IControllerConfigs {
@@ -57,7 +60,7 @@ export interface ILcdControllerConfigs extends IControllerConfigs {
 }
 
 export interface IMessageControllerConfigs extends IControllerConfigs {
-    type: "TOGGLE" | "ROTARY" | "STEP";
+    type: ControllerType; // a rotary shown as a display is "LCD"
     minValue?: number; //NoteRange;
     maxValue?: number; //NoteRange;
     note: number; //NoteRange;

@@ -51,7 +51,8 @@ describe("Color_class", () => {
     // Tests that the RGBA values of a Color object can be retrieved.
     it("test_get_rgba_values", () => {
         const color = new Color(100, 150, 200, 50);
-        expect(color.toRgb()).equal("rgba(100,150,200,50)");
+        expect(color.toRgb()).equal("rgba(100,150,200,0.5)");
+        expect(color.toHex()).equal("#6496c880");
     });
 
     // Tests that a Color object can be converted to a hex string.

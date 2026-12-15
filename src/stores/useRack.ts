@@ -121,7 +121,7 @@ export const useRack = defineStore(
             const all = [...(rackDevices.value as Outboard[]), ...(Object.values(availableDevices.value).flat() as Outboard[])];
             return serializeSettings({
                 devices: all.filter((d) => !d.stock).map((d) => d.toJSON()),
-                rack: (rackDevices.value as Outboard[]).map((d) => ({ id: d.id, channel: d.channel, values: touchedValues(d) })),
+                rack: (rackDevices.value as Outboard[]).map((d) => ({ id: d.id, channel: d.channel, output: d.outputId, values: touchedValues(d) })),
             });
         }
 
@@ -144,11 +144,17 @@ export const useRack = defineStore(
                 moveDeviceToRack(device(entry.id)!, rackDevices.value.length);
                 const placed = rackDevice(entry.id)!;
                 placed.channel = entry.channel;
+                placed.outputId = entry.output;
                 for (const [label, value] of Object.entries(entry.values ?? {})) {
                     const controller = placed.getController(label);
                     if (controller) controller.value = value;
                 }
             }
+        }
+
+        /** Reads the ports again, keeping what the user switched off. */
+        async function refreshOutputs() {
+            midi.value = (await Midi.init(midi.value?.disabled)) ?? midi.value;
         }
 
         async function init() {
@@ -325,6 +331,7 @@ export const useRack = defineStore(
             addDeviceToStore,
             exportSettings,
             importSettings,
+            refreshOutputs,
         };
     },
     {

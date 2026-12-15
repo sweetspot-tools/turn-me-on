@@ -1,4 +1,4 @@
-import type { ChannelRange, IDeviceConfig, IDeviceControllers, IControllerConfigs, IOutputPort, RotaryStyle } from "@/services/types/devices";
+import type { ChannelRange, IDeviceConfig, IDeviceControllers, IControllerConfigs, RotaryStyle } from "@/services/types/devices";
 import { ObjectUtils } from "@/services/classes/Utils";
 import Color from "@/services/classes/Color";
 
@@ -17,7 +17,7 @@ export default class Outboard implements IDeviceConfig {
     private _logo?: string;
     private _controllers: IDeviceControllers;
     private _channel: ChannelRange = 1;
-    private _output?: IOutputPort;
+    private _outputId?: string;
     private _originalConfigs: IDeviceConfig;
     readonly stock: boolean;
     readonly key: string;
@@ -33,6 +33,8 @@ export default class Outboard implements IDeviceConfig {
         if (this._originalConfigs.borderSize) this._borderSize = this._originalConfigs.borderSize;
         this.stock = this._originalConfigs.stock;
         this._logo = this._originalConfigs.logo;
+        if (this._originalConfigs.channel) this._channel = this._originalConfigs.channel;
+        this._outputId = this._originalConfigs.outputId;
         for (const type in this._originalConfigs.controllers) {
             for (const controller of this._originalConfigs.controllers[type as keyof IDeviceControllers]) {
                 controller.minValue = controller.minValue || 0;
@@ -216,13 +218,13 @@ export default class Outboard implements IDeviceConfig {
         this._channel = channel;
     }
 
-    get outputInterface(): IOutputPort | undefined {
-        return this._output;
+    get outputId(): string | undefined {
+        return this._outputId;
     }
 
-    /** the device's MIDI/output interface (WebMidi Output or HttpOutput) */
-    set outputInterface(output: IOutputPort | undefined) {
-        this._output = output;
+    /** id of the MIDI/output interface chosen for the device */
+    set outputId(id: string | undefined) {
+        this._outputId = id;
     }
 
     /* the device's list of controllers */
@@ -312,6 +314,9 @@ export default class Outboard implements IDeviceConfig {
             category: this.category,
             controllers: this.controllers,
             logo: this.logo,
+            // only what the user chose: a factory device serialises as it was
+            ...(this.channel !== 1 && { channel: this.channel }),
+            ...(this.outputId !== undefined && { outputId: this.outputId }),
         };
     }
 }

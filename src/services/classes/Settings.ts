@@ -3,6 +3,8 @@ import type { ChannelRange, IDeviceConfig } from "@/services/types/devices";
 export interface IRackEntry {
     id: string;
     channel: ChannelRange;
+    /** id of the chosen output, if any */
+    output?: string;
     /** controller values by label, only the ones that were touched */
     values?: Record<string, number>;
 }

@@ -89,7 +89,7 @@ export default class Color {
     }
 
     public toRgb(addTransparency = true): string {
-        return addTransparency ? `rgba(${this._r},${this._g},${this._b},${this._a})` : `rgb(${this._r},${this._g},${this._b})`;
+        return addTransparency ? `rgba(${this._r},${this._g},${this._b},${this._a / 100})` : `rgb(${this._r},${this._g},${this._b})`;
     }
 
     public toHex(addTransparency = true): string {
@@ -98,7 +98,7 @@ export default class Color {
             Color.componentToHex(this._r) +
             Color.componentToHex(this._g) +
             Color.componentToHex(this._b) +
-            (addTransparency ? Color.componentToHex((this._a / 100) * 255) : "")
+            (addTransparency ? Color.componentToHex(Math.round((this._a / 100) * 255)) : "")
         );
     }
 
