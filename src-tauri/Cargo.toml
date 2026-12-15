@@ -1,6 +1,6 @@
 [package]
 name = "turn-me-on"
-version = "0.0.3"
+version = "0.1.0"
 description = "MIDI controller rack for outboard gear"
 authors = ["sweetspot-tools"]
 edition = "2024"
