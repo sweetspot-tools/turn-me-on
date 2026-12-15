@@ -1,9 +1,11 @@
 name: release
 # Tag vMAJOR.MINOR.PATCH (`npm run release`): builds the desktop app on Linux, Windows and macOS and publishes
 # turn-me-on-<version>-<platform>-standalone.zip, the names the Sweetspot Center expects.
+# "Run workflow" builds the three zips as artefacts, without publishing.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -12,6 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: The tag matches the version in package.json
+        if: github.ref_type == 'tag'
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - uses: actions/setup-node@v4
         with:
@@ -47,7 +50,7 @@ jobs:
         run: |
           mkdir -p release
           ${{ matrix.python }} tools/pack_zip.py \
-            "release/turn-me-on-${GITHUB_REF_NAME#v}-${{ matrix.platform }}-standalone.zip" \
+            "release/turn-me-on-$(node -p "require('./package.json').version")-${{ matrix.platform }}-standalone.zip" \
             "src-tauri/target/release/${{ matrix.artefact }}"
       - uses: actions/upload-artifact@v4
         with:
@@ -68,6 +71,7 @@ jobs:
           path: release/*.zip
   publish:
     needs: collect
+    if: github.ref_type == 'tag'
     permissions:
       contents: write
     uses: sweetspot-tools/sweetspot-center/.github/workflows/release.yml@master
