@@ -17,7 +17,8 @@
         "cm": "git-cz",
         "release": "standard-version -a && git push --follow-tags origin main",
         "prepare": "husky install",
-        "test": "vitest run --environment jsdom"
+        "test": "vitest run --environment jsdom",
+        "typecheck:app": "vue-tsc --noEmit -p tsconfig.app.json"
     },
     "dependencies": {
         "@tauri-apps/api": "^2.13.0",
