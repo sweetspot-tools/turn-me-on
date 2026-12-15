@@ -1,10 +1,11 @@
 import Midi from "@/services/classes/Midi";
 import { useConsole } from "@/stores/useConsole";
-import type { IDeviceConfig } from "@/services/types/devices";
+import type { IControllerConfigs, IDeviceConfig } from "@/services/types/devices";
 import type { CategorizedDeviceList, IAppStoreProps, IAppStoreActions } from "@/services/types/stores";
 import { defineStore, type StateTree } from "pinia";
 import outboards from "../../config/outboard";
 import Outboard from "@/services/classes/Outboard";
+import { parseSettings, serializeSettings } from "@/services/classes/Settings";
 import { computed, ref } from "vue";
 import { Http } from "@/services/classes/Http";
 
@@ -92,34 +93,67 @@ export const useRack = defineStore(
             return inStore + rackDevices.value.length;
         });
 
+        /** Adds the factory devices that are missing and refreshes the ones already there. */
+        function mergeCatalog() {
+            const sorted = [...outboards].sort((a: IDeviceConfig, b: IDeviceConfig) =>
+                (a.category || "uncategozized") < (b.category || "uncategozized") && a.label < b.label ? 1 : -1
+            );
+
+            sorted.forEach((curDevice) => {
+                const config = { ...curDevice, category: curDevice.category || "uncategorized" };
+                const found = device(config.id);
+                if (found) {
+                    found.update(config);
+                } else {
+                    addDeviceToStore(new Outboard(config), config.category as keyof CategorizedDeviceList);
+                }
+            });
+
+            logInitFinished(totalDevices.value, Object.keys(availableDevices.value).length);
+        }
+
+        function touchedValues(d: Outboard): Record<string, number> {
+            const controllers = Object.values(d.controllers).flat() as IControllerConfigs[];
+            return Object.fromEntries(controllers.filter((c) => c.value !== undefined).map((c) => [c.label, c.value as number]));
+        }
+
+        function exportSettings(): string {
+            const all = [...(rackDevices.value as Outboard[]), ...(Object.values(availableDevices.value).flat() as Outboard[])];
+            return serializeSettings({
+                devices: all.filter((d) => !d.stock).map((d) => d.toJSON()),
+                rack: (rackDevices.value as Outboard[]).map((d) => ({ id: d.id, channel: d.channel, values: touchedValues(d) })),
+            });
+        }
+
+        /** Rebuilds catalog and rack from the file; nothing changes if any part of it is invalid. */
+        function importSettings(text: string) {
+            const { devices, rack } = parseSettings(text);
+            const factory = outboards.map((d) => d.id);
+            const custom = devices.map((d) => new Outboard({ ...d, stock: false }));
+            if (custom.some((d) => factory.includes(d.id))) throw new Error("A device in the file has the id of a factory one");
+            const known = new Set([...factory, ...custom.map((d) => d.id)]);
+            const missing = rack.find((entry) => !known.has(entry.id));
+            if (missing) throw new Error(`The rack names an unknown device: ${missing.id}`);
+
+            rackDevices.value = [];
+            availableDevices.value = {};
+            mergeCatalog();
+            custom.forEach((d) => addDeviceToStore(d));
+
+            for (const entry of rack) {
+                moveDeviceToRack(device(entry.id)!, rackDevices.value.length);
+                const placed = rackDevice(entry.id)!;
+                placed.channel = entry.channel;
+                for (const [label, value] of Object.entries(entry.values ?? {})) {
+                    const controller = placed.getController(label);
+                    if (controller) controller.value = value;
+                }
+            }
+        }
+
         async function init() {
             try {
-                const groups: CategorizedDeviceList = {};
-                const sorted = outboards.sort((a: IDeviceConfig, b: IDeviceConfig) =>
-                    (a.category || "uncategozized") < (b.category || "uncategozized") && a.label < b.label ? 1 : -1
-                );
-
-                sorted.forEach((curDevice) => {
-                    if (!curDevice.category) curDevice.category = "uncategorized";
-                    const found = device(curDevice.id);
-                    if (found) {
-                        found.update(curDevice);
-                    } else {
-                        const outboard = new Outboard(curDevice);
-                        if (!((curDevice.category as string) in groups)) {
-                            groups[curDevice.category as keyof CategorizedDeviceList] = [outboard];
-                        } else {
-                            groups[curDevice.category as keyof CategorizedDeviceList].push(outboard);
-                        }
-                    }
-                });
-
-                availableDevices.value = groups;
-
-                logInitFinished(
-                    Object.values(availableDevices.value).reduce((sum, category) => sum + category.length, 0),
-                    Object.keys(availableDevices.value).length
-                );
+                mergeCatalog();
 
                 midi.value = await Midi.init();
                 // http.value = await Http.init();
@@ -289,6 +323,8 @@ export const useRack = defineStore(
             updateDevice,
             addDeviceToRack,
             addDeviceToStore,
+            exportSettings,
+            importSettings,
         };
     },
     {

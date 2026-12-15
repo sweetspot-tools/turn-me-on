@@ -33,5 +33,7 @@ export interface IAppStoreActions {
     updateDevice: (modified: Outboard) => void;
     addDeviceToRack: (device: Outboard) => void;
     addDeviceToStore: (device: Outboard, category?: keyof CategorizedDeviceList) => void;
+    exportSettings: () => string;
+    importSettings: (text: string) => void;
     reset: () => Promise<boolean>;
 }

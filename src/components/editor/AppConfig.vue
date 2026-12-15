@@ -3,12 +3,39 @@ import { useRack } from "@/stores/useRack";
 import PlusIconVue from "@/components/icons/PlusIcon.vue";
 import TrashIcon from "@/components/icons/TrashIcon.vue";
 import ConfirmDialog from "@/components/modals/ConfirmDialog.vue";
+import { saveSettingsFile } from "@/services/classes/SettingsFile";
 import { ref } from "vue";
 
 const emit = defineEmits(["forceclose"]);
 
 const rackStore = useRack();
 const showResetConfirm = ref(false);
+const fileInput = ref<HTMLInputElement>();
+const fileError = ref("");
+
+async function handleExport() {
+    fileError.value = "";
+    try {
+        await saveSettingsFile(rackStore.exportSettings());
+    } catch (e) {
+        fileError.value = "Export failed: " + String(e instanceof Error ? e.message : e);
+    }
+}
+
+async function handleImport(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ""; // the same file can be chosen again
+    if (!file) return;
+
+    fileError.value = "";
+    try {
+        rackStore.importSettings(await file.text());
+        emit("forceclose");
+    } catch (e) {
+        fileError.value = "Import failed: " + (e as Error).message;
+    }
+}
 
 function toggleActiveMidi(id: string) {
     if (!rackStore.midi) return;
@@ -93,6 +120,16 @@ function onResetConfirmNo() {
                 </div>
             </div>
         </div>
+        <div class="flex gap-2 mt-2">
+            <button type="button" class="rounded border border-white/20 flex-1 p-2 text-white/80 hover:bg-white/10" @click="handleExport">
+                Export settings
+            </button>
+            <button type="button" class="rounded border border-white/20 flex-1 p-2 text-white/80 hover:bg-white/10" @click="fileInput?.click()">
+                Import settings
+            </button>
+            <input ref="fileInput" type="file" accept=".json,application/json" class="hidden" @change="handleImport" />
+        </div>
+        <p v-if="fileError" role="alert" class="text-red-400 text-sm mt-1">{{ fileError }}</p>
         <button
             class="rounded border border-red-500/10 w-full mt-2 p-2 shadow bg-red-500/5 hover:bg-red-500/20 text-red-500/70 hover:text-red-500 transition-colors"
             @click="handleResetAll"

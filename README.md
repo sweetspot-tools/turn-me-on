@@ -9,6 +9,8 @@ npx tauri dev
 npx tauri build --no-bundle
 ```
 
+**Settings** has *Export settings* and *Import settings*, to carry a setup to another instance. The JSON file holds only what you made (your devices, the rack, MIDI channels and control values); the factory catalog in `config/outboard.ts` is part of the app.
+
 It needs Rust and, on Linux, `webkit2gtk-4.1` and ALSA. The native MIDI test needs the ALSA sequencer: `cd src-tauri && cargo test -- --include-ignored`.
 
 A tag `vX.Y.Z` builds and publishes the standalone zips (`.github/workflows/release.yml`).

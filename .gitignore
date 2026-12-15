@@ -29,4 +29,3 @@ coverage
 *.code-workspace
 
 TEMP
-outboard.ts

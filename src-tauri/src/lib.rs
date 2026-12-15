@@ -1,5 +1,5 @@
-//! Desktop shell of Turn Me On. The only native part is the MIDI output: see
-//! `src/services/classes/TauriOutput.ts`.
+//! Desktop shell of Turn Me On. The native parts are the MIDI output (see
+//! `src/services/classes/TauriOutput.ts`) and saving the settings file.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -68,6 +68,8 @@ fn send(
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .manage(Connections::default())
         .invoke_handler(tauri::generate_handler![midi_outputs, midi_send])
         .run(tauri::generate_context!())
