@@ -95,7 +95,7 @@ const configs: IDeviceConfig[] = [
                 },
             ],
         },
-        logo: "/public/devices/fishanha.png",
+        logo: "/devices/fishanha.png",
     },
     {
         id: "quad",
@@ -120,7 +120,7 @@ const configs: IDeviceConfig[] = [
             ],
             rotaries: [],
         },
-        logo: "/public/devices/mega-quad.png",
+        logo: "/devices/mega-quad.png",
     },
     {
         id: "pod",
@@ -179,7 +179,7 @@ const configs: IDeviceConfig[] = [
                 { label: "compress", note: 9, type: "ROTARY", message: "controlchange", group: 2 },
             ],
         },
-        logo: "/public/devices/lion6-pot.png",
+        logo: "/devices/lion6-pot.png",
     },
     {
         id: "mp1",
@@ -214,7 +214,7 @@ const configs: IDeviceConfig[] = [
                 { minValue: 0, maxValue: 12, note: 0, type: "STEP", message: "controlchange", label: "presence" },
             ],
         },
-        logo: "/public/devices/adam-pi1.png",
+        logo: "/devices/adam-pi1.png",
     },
     {
         id: "jmp1",
@@ -266,7 +266,7 @@ const configs: IDeviceConfig[] = [
                 },
             ],
         },
-        logo: "/public/devices/martial-amp1.png",
+        logo: "/devices/martial-amp1.png",
     },
     {
         id: "gp3",
@@ -291,7 +291,7 @@ const configs: IDeviceConfig[] = [
             ],
             rotaries: [],
         },
-        logo: "/public/devices/thc-gp3.png",
+        logo: "/devices/thc-gp3.png",
     },
     {
         id: "triaxis",
@@ -300,7 +300,7 @@ const configs: IDeviceConfig[] = [
         panelColor: "transparent",
         borderColor: "#282f1fff",
         borderSize: 2,
-        logo: "/public/devices/mega-trimaxi.png",
+        logo: "/devices/mega-trimaxi.png",
         style: "arrow",
         stock: true,
         category: "Stock Amps",
