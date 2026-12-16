@@ -152,7 +152,7 @@ function dispatchCCMessage(controller: IMessageControllerConfigs, value: number)
                     </button>
                 </template> -->
                 <select
-                    class="btn border-3d text-xs uppercase h-6"
+                    class="btn border-3d text-[11px] uppercase h-6"
                     :class="{ invert: outPanel.isFgInverted }"
                     title="Set Midi input/output Interface"
                     :value="selectedOutput?.id ?? ''"
@@ -164,7 +164,7 @@ function dispatchCCMessage(controller: IMessageControllerConfigs, value: number)
                     </option>
                 </select>
                 <select
-                    class="btn border-3d text-xs uppercase h-6"
+                    class="btn border-3d text-[11px] uppercase h-6"
                     :class="{ invert: outPanel.isFgInverted }"
                     title="Set Midi channel"
                     :value="currentDevice.channel"

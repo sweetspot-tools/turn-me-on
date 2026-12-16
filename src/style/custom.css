@@ -67,7 +67,7 @@ body {
 }
 
 .controller-label {
-    @apply mt-1 text-xs uppercase font-bold;
+    @apply mt-1 text-[11px] leading-4 uppercase font-bold;
 }
 
 .column-drag-handle {
